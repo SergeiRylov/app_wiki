@@ -1,5 +1,6 @@
 from django import forms
 from django.utils.translation import gettext_lazy as _
+from mptt.forms import TreeNodeChoiceField
 
 from app_wiki.models import Article, Struct
 
@@ -25,14 +26,32 @@ class ArticleCreateForm(forms.ModelForm):
             "struct": _("Parent article"),
         }
 
-    parent = forms.ChoiceField(label=_("Parent article"), required=True)
+    parent = forms.ChoiceField(label=_("Parent article"), required=False)
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["parent"].choices = [
+        self.fields["parent"].choices = [("", "-")] + [
             (struct.pk, "{} {}".format("- " * struct.level, struct.get_article().title))
             for struct in Struct.objects.filter(is_active=True)
         ]
+
+
+class ArticleMoveForm(forms.Form):
+    parent = TreeNodeChoiceField(
+        label="Новая родительская статья",
+        queryset=Struct.objects.none(),
+        required=False,
+        empty_label="- (верхний уровень)",
+    )
+
+    def __init__(self, *args, struct, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["parent"].queryset = (
+            Struct.objects.filter(is_active=True)
+            .exclude(pk__in=struct.get_descendants(include_self=True).values("pk"))
+            .order_by("tree_id", "lft")
+        )
+        self.initial.setdefault("parent", struct.parent_id)
 
 
 class ArticleForm(forms.ModelForm):

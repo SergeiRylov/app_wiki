@@ -28,5 +28,10 @@
             {% trans 'History' %}
         </a>
     </li>
+    {% if request.user.is_active and request.user.is_staff and struct.is_active %}
+    <li class="nav-item">
+        <a class="nav-link modal-link" href="{% url 'app_wiki:move' struct.id %}">Переместить</a>
+    </li>
+    {% endif %}
 </ul>
 {% endif %}

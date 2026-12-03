@@ -1,8 +1,8 @@
 {% extends 'app_base/page.html' %}
-{% load app_base_tags %}
+{% load app_base_tags static %}
 
 {% block css %}
-<link href="https://cdn.jsdelivr.net/npm/markdown-text-editor/dist/style.css" rel="stylesheet">
+<link href="{% static 'node_modules/markdown-text-editor/dist/markdown-text-editor.css' %}" rel="stylesheet">
 {% endblock %}
 
 {% block page %}
@@ -90,7 +90,7 @@ document.addEventListener('keydown', function(e) {
 {% endblock %}
 
 {% block js %}
-<script src="https://cdn.jsdelivr.net/npm/markdown-text-editor"></script>
+<script src="{% static 'node_modules/markdown-text-editor/dist/markdown-text-editor.min.js' %}"></script>
 <script>
     const editor = new MarkdownEditor('#id_body', {
         mode: 'hybrid',

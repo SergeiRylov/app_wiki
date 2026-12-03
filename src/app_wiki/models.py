@@ -34,15 +34,22 @@ class Struct(MPTTModel):
         Возвращает queryset для отрисовки текущего расположения статьи.
         """
         result = (
-            Struct.objects.filter(tree_id=self.tree_id).filter(is_active=True)
+            Struct.objects.filter(is_active=True)
             .filter(
-                Q(id=self.id)
-                | Q(id__in=self.get_ancestors().values("id"))
-                | Q(id__in=self.get_children().values("id"))
-                | Q(id__in=self.get_siblings().values("id"))
-                | Q(level__in=[0, 1]),
+                Q(level=0)
+                | (
+                    Q(tree_id=self.tree_id)
+                    & (
+                        Q(id=self.id)
+                        | Q(id__in=self.get_ancestors().values("id"))
+                        | Q(id__in=self.get_children().values("id"))
+                        | Q(id__in=self.get_siblings().values("id"))
+                        | Q(level__in=[0, 1])
+                    )
+                ),
             )
             .distinct()
+            .order_by("tree_id", "lft")
         )
 
         return result

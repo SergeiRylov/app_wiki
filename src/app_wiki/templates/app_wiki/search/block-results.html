@@ -1,4 +1,4 @@
-{% load i18n base_tag %}
+{% load i18n app_base_tags %}
 
 <div class="card">
     <div class="card-header">
@@ -8,7 +8,7 @@
         <div class="card-tools">
             <form action="{% url 'app_wiki:search' %}">
                 <div class="input-group">
-                    {% include 'app_base/forms/input-str.html' with field=form.search %}
+                    {% include 'app_base/forms/str/input.html' with field=form.search %}
                     <span class="input-group-append">
                         <button type="submit" class="btn btn-primary">Send</button>
                     </span>
@@ -38,6 +38,6 @@
         </ul>
     </div>
     <div class="card-footer">
-        {% include 'base/include/pagination.html' with pages=results %}
+        {% include 'app_base/include/pagination.html' with pages=results %}
     </div>
 </div>

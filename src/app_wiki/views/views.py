@@ -1,11 +1,15 @@
 import cmarkgfm
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
+from django.db import transaction
 from django.db.models import OuterRef, Q, Subquery
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
+from django.views.decorators.http import require_http_methods
 
 from app_wiki import forms
 from app_wiki.models import Article, Struct
@@ -33,7 +37,13 @@ def root(request):
                 content = {"form": form}
         return render(request, "app_wiki/create_root.html", content)
     else:
-        id_struct = Struct.objects.filter(parent=None).first().id
+        first_struct = (
+            Struct.objects.filter(is_active=True, parent=None).order_by("tree_id").first()
+            or Struct.objects.filter(is_active=True).order_by("tree_id", "lft").first()
+        )
+        if first_struct is None:
+            return render(request, "app_wiki/create_root.html")
+        id_struct = first_struct.id
         return details(request, id_struct)
 
 
@@ -46,7 +56,7 @@ def create(request):
     if request.POST:
         form = forms.ArticleCreateForm(request.POST, instance=article, initial=initial)
         if form.is_valid():
-            struct = Struct.objects.create(parent_id=form.cleaned_data["parent"])
+            struct = Struct.objects.create(parent_id=form.cleaned_data["parent"] or None)
             article.struct = struct
             form.save()
 
@@ -57,6 +67,44 @@ def create(request):
     content = {"form": form}
 
     return render(request, "app_wiki/common/modal-create.html", content)
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def move(request, id_struct):
+    """Перенос статьи вместе с дочерней веткой без изменения постоянных ссылок."""
+    if not request.user.is_active or not request.user.is_staff:
+        raise PermissionDenied
+
+    with transaction.atomic():
+        if request.method == "POST":
+            # MPTT меняет координаты соседних веток; переносы блокируют
+            # всё дерево в одинаковом порядке, затем читают свежие координаты.
+            list(Struct.objects.order_by("pk").select_for_update())
+        struct = get_object_or_404(Struct, pk=id_struct, is_active=True)
+        form = forms.ArticleMoveForm(
+            request.POST if request.method == "POST" else None, struct=struct
+        )
+        if request.method == "POST" and form.is_valid():
+            parent = form.cleaned_data["parent"]
+            parent_id = parent.pk if parent else None
+            if struct.parent_id != parent_id:
+                old_parent_id = struct.parent_id
+                old_parent = str(struct.parent) if old_parent_id else "Верхний уровень"
+                new_parent = str(parent) if parent else "Верхний уровень"
+                struct.parent = parent
+                struct.save()
+                article = struct.get_article().copy(user=request.user)
+                article.changes = f"Статья перемещена: {old_parent} → {new_parent}"[:1024]
+                article.data = {
+                    "oper": "move",
+                    "old_parent_id": old_parent_id,
+                    "new_parent_id": parent_id,
+                }
+                article.save()
+            return redirect("app_wiki:view", struct.pk)
+
+    return render(request, "app_wiki/common/modal-move.html", {"form": form, "struct": struct})
 
 
 def details(request, id_struct):

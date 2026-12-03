@@ -1,0 +1,20 @@
+<div class="modal-dialog modal-lg">
+    <form method="post" action="{% url 'app_wiki:move' struct.pk %}">
+        {% csrf_token %}
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Переместить статью «{{ struct }}»</h4>
+                <button class="btn-close py-0" type="button" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+            </div>
+            <div class="modal-body">
+                {{ form.non_field_errors }}
+                {% include 'app_base/forms/select2.html' with field=form.parent %}
+                <p class="text-body-secondary mb-0">Дочерние статьи будут перемещены вместе с этой статьёй. Ссылки и вложения сохранятся.</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" type="button" onclick="formSubmit(this);">Переместить</button>
+                <button class="btn btn-link" type="button" data-bs-dismiss="modal">Отмена</button>
+            </div>
+        </div>
+    </form>
+</div>

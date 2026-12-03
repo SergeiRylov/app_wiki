@@ -4,14 +4,15 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "app_wiki"
-version = "0.0.4"
+version = "0.0.5"
 description = "Reusable Django wiki app"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.12"
 license = { text = "MIT" }
 authors = [{ name = "rs" }]
 dependencies = [
     "Django>=6.1",
+    "app_base>=0.0.12,<0.1",
     "django-mptt==0.18.0",
     "django-mptt-admin==2.10.0",
     "cmarkgfm==2025.10.22",
