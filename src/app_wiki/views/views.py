@@ -160,7 +160,7 @@ def edit(request, id_struct):
             article = Article.objects.create(struct=struct, user=request.user, **form.cleaned_data)
             article.changes = changes
             article.save()
-            return redirect(request.META["HTTP_REFERER"])
+            return redirect("app_wiki:view", struct.pk)
     else:
         form = forms.ArticleForm(instance=article, initial=initial)
 
@@ -173,23 +173,16 @@ def edit(request, id_struct):
     return render(request, "app_wiki/edit/index.html", content)
 
 
-def preview(request):
-    """Предпросмотр содержимого"""
-
-    if request.POST:
-        body = request.POST.get("body", "")
-        # Преобразуем Markdown в HTML
-        html_content = cmarkgfm.github_flavored_markdown_to_html(body)
-
-        if request.headers.get("X-Requested-With") == "XMLHttpRequest":
-            return JsonResponse({"html": html_content})
-        else:
-            # Для обычного POST-запроса возвращаем страницу с предпросмотром
-            context = {
-                "preview_content": html_content,
-                "title": request.POST.get("title", ""),
-            }
-            return render(request, "app_wiki_preview.html", context)
+@login_required
+@require_http_methods(["POST"])
+def preview(request, id_struct):
+    """Преобразование несохранённого текста без создания версии статьи."""
+    if not request.user.is_active or not request.user.is_staff:
+        raise PermissionDenied
+    get_object_or_404(Struct, pk=id_struct, is_active=True)
+    return JsonResponse({
+        "html": cmarkgfm.github_flavored_markdown_to_html(request.POST.get("body", "")),
+    })
 
 
 def history(request, id_struct):

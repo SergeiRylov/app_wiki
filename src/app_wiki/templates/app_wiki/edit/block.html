@@ -1,32 +1,66 @@
-{% load i18n %}
-
-<form method="POST">
+<form method="post" id="wikiEditorForm" class="wiki-editor-form">
     {% csrf_token %}
-    <div class="card">
-        <div class="card-header">
-            <h4 class="card-title">
-            </h4>
-            <div class="card-tools">
-                {% include 'app_wiki/menu.html' with active='edit' %}
+    <header class="wiki-editor-topbar">
+        <a href="{% url 'app_wiki:view' struct.id %}" class="btn btn-outline-secondary wiki-editor-close">
+            <i class="bi bi-arrow-left me-1" aria-hidden="true"></i> Закрыть
+        </a>
+        <div class="wiki-editor-state">
+            <span class="wiki-editor-badge">Редактирование</span>
+            <span id="editorSaveStatus" role="status" aria-live="polite">Изменений нет</span>
+        </div>
+        <div class="wiki-editor-actions">
+            <button type="button" class="btn btn-outline-secondary" id="editorFocus" aria-pressed="false" title="Скрыть меню Bakara и расширить рабочую область">
+                <i class="bi bi-arrows-fullscreen" aria-hidden="true"></i><span class="d-none d-md-inline ms-1">Фокус</span>
+            </button>
+            <button type="button" class="btn btn-outline-secondary" id="previewBtn"
+                data-preview-url="{% url 'app_wiki:preview' struct.id %}" data-bs-toggle="modal" data-bs-target="#previewModal">
+                <i class="bi bi-eye me-1" aria-hidden="true"></i><span>Предпросмотр</span>
+            </button>
+            <button type="submit" class="btn btn-primary" id="editorSave">Сохранить изменения</button>
+        </div>
+    </header>
+
+    {% if form.errors %}
+    <div class="alert alert-danger m-3" role="alert">
+        Не удалось сохранить страницу. Проверьте поля ниже.
+        {{ form.non_field_errors }}
+    </div>
+    {% endif %}
+
+    <div class="wiki-editor-workspace">
+        <article class="wiki-editor-paper" aria-label="Документ">
+            <nav class="wiki-editor-path" aria-label="Расположение страницы">
+                <a href="{% url 'app_wiki:root' %}">Wiki</a>
+                {% for link, label in breadcrumbs %}
+                {% if link %}<span aria-hidden="true">/</span><a href="{{ link }}">{{ label }}</a>{% endif %}
+                {% endfor %}
+            </nav>
+            <label class="visually-hidden" for="id_title">Заголовок страницы</label>
+            <input type="text" name="title" id="id_title" class="wiki-editor-title" placeholder="Название страницы"
+                value="{{ form.title.value|default_if_none:'' }}" maxlength="1024" required {% if form.title.errors %}aria-invalid="true" aria-describedby="titleErrors"{% endif %}>
+            <div id="titleErrors" class="text-danger">{{ form.title.errors }}</div>
+            <label class="visually-hidden" for="id_body">Содержимое страницы</label>
+            <textarea name="body" id="id_body" class="wiki-editor-body" rows="22" {% if form.body.errors %}aria-invalid="true" aria-describedby="bodyErrors"{% endif %}>{{ form.body.value|default_if_none:'' }}</textarea>
+            <div id="bodyErrors" class="text-danger">{{ form.body.errors }}</div>
+            <div class="wiki-editor-revision">
+                <label for="id_changes">Комментарий к изменению <span class="text-body-secondary">· необязательно</span></label>
+                <input type="text" name="changes" id="id_changes" class="form-control" maxlength="1024"
+                    value="{{ form.changes.value|default_if_none:'' }}" placeholder="Например: уточнил порядок настройки"
+                    {% if form.changes.errors %}aria-invalid="true" aria-describedby="changesErrors"{% endif %}>
+                <div id="changesErrors" class="text-danger">{{ form.changes.errors }}</div>
             </div>
-        </div>
-        <div class="card-body">
-            {% include 'app_base/forms/input.html' with field=form.title %}
-            {% include 'app_base/forms/textarea.html' with field=form.body %}
-            {% include 'app_base/forms/input.html' with field=form.changes %}
-        </div>
-        <div class="card-footer">
-            {% trans "Are you sure?" as text %}
-            <button type="submit" name="submit" value="delete" class="btn btn-danger float-start"
-                onclick="return confirm('{{ text|escapejs }}');">
-                {% trans 'Delete' %}
-            </button>
-            <!-- <a href="{% url 'app_wiki:preview' struct.id %}" class="btn btn-link float-end" id="previewBtn">
-                {% trans 'Preview' %}
-            </a> -->
-            <button type="submit" class="btn btn-success float-end">
-                {% trans 'Save' %}
-            </button>
-        </div>
+        </article>
+        <aside class="wiki-editor-help" aria-label="Помощь редактора">
+            <div class="wiki-editor-help-title"><i class="bi bi-pencil-square me-2" aria-hidden="true"></i>Работа с документом</div>
+            <p>Выберите инструмент над текстом или используйте Markdown. Оформление появится прямо при вводе.</p>
+            <dl>
+                <dt>Заголовок</dt><dd><code>## Название раздела</code></dd>
+                <dt>Полужирный</dt><dd><kbd>Ctrl</kbd> + <kbd>B</kbd></dd>
+                <dt>Ссылка</dt><dd><kbd>Ctrl</kbd> + <kbd>K</kbd></dd>
+                <dt>Отмена действия</dt><dd><kbd>Ctrl</kbd> + <kbd>Z</kbd></dd>
+                <dt>Сохранить страницу</dt><dd><kbd>Ctrl</kbd> + <kbd>S</kbd></dd>
+            </dl>
+            <div class="wiki-editor-note"><i class="bi bi-info-circle me-1" aria-hidden="true"></i>Изменения станут видны читателям после сохранения. Автосохранение черновика пока не включено.</div>
+        </aside>
     </div>
 </form>
