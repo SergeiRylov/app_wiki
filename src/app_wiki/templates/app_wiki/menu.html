@@ -29,8 +29,12 @@
         </a>
     </li>
     {% if request.user.is_active and request.user.is_staff and struct.is_active %}
-    <li class="nav-item">
-        <a class="nav-link modal-link" href="{% url 'app_wiki:move' struct.id %}">Переместить</a>
+    <li class="nav-item dropdown">
+        <button class="nav-link dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">Изменить</button>
+        <ul class="dropdown-menu dropdown-menu-end">
+            <li><a class="dropdown-item modal-link" href="{% url 'app_wiki:move' struct.id %}">Переместить</a></li>
+            <li><a class="dropdown-item text-danger modal-link" href="{% url 'app_wiki:delete' struct.id %}">Удалить</a></li>
+        </ul>
     </li>
     {% endif %}
 </ul>

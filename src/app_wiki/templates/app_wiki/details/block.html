@@ -9,7 +9,7 @@
         </div>
     </div>
     <div class="card-body">
-        {{article.body|safe|default:''}}
+        {{article.rendered_body|safe|default:''}}
         {% if article.image_set.count > 0 or article.file_set.count > 0 %}
         <div class="row row-cols-4 g-3 mt-3" id="gallery-grid">
             {% for image in article.image_set.all %}

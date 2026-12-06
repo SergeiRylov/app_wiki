@@ -1,5 +1,4 @@
 import cmarkgfm
-from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
@@ -12,12 +11,13 @@ from django.utils.translation import gettext_lazy as _
 from django.views.decorators.http import require_http_methods
 
 from app_wiki import forms
-from app_wiki.models import Article, Struct
+from app_wiki.models import Article, ArticleBody, Struct
 from app_wiki.views import functions
 
 TITLE = "app_wiki"
 
 
+@transaction.atomic
 def root(request):
     """Начальная страница"""
 
@@ -47,6 +47,7 @@ def root(request):
         return details(request, id_struct)
 
 
+@transaction.atomic
 def create(request):
     """Создание статьи"""
 
@@ -107,15 +108,36 @@ def move(request, id_struct):
     return render(request, "app_wiki/common/modal-move.html", {"form": form, "struct": struct})
 
 
+@login_required
+@require_http_methods(["GET", "POST"])
+@transaction.atomic
+def delete(request, id_struct):
+    """Подтверждение и мягкое удаление статьи без дочерних страниц."""
+    if not request.user.is_active or not request.user.is_staff:
+        raise PermissionDenied
+    structs = Struct.objects.select_for_update() if request.method == "POST" else Struct.objects.all()
+    struct = get_object_or_404(structs, pk=id_struct, is_active=True)
+    has_children = struct.get_children().filter(is_active=True).exists()
+    if request.method == "POST" and not has_children:
+        article = struct.get_article().copy(user=request.user)
+        article.data = {"oper": "delete"}
+        article.save()
+        struct.is_active = False
+        struct.save()
+        if struct.parent_id:
+            return redirect("app_wiki:view", struct.parent_id)
+        return redirect("app_wiki:root")
+    return render(request, "app_wiki/common/modal-delete.html", {
+        "struct": struct, "has_children": has_children,
+    })
+
+
 def details(request, id_struct):
 
     struct = get_object_or_404(Struct, id=id_struct)
-    article = Article.objects.filter(struct=struct).last()
+    article = Article.objects.filter(struct=struct).select_related("body").last()
 
-    if article.body:
-        article.body = cmarkgfm.github_flavored_markdown_to_html(article.body)
-    else:
-        article.body = ""
+    article.rendered_body = cmarkgfm.github_flavored_markdown_to_html(article.body_text)
 
     content = {
         "title": article.title,
@@ -126,26 +148,17 @@ def details(request, id_struct):
     return render(request, "app_wiki/details/index.html", content)
 
 
+@transaction.atomic
 def edit(request, id_struct):
     """Редактирование статьи"""
 
-    struct = get_object_or_404(Struct, id=id_struct)
-    article = Article.objects.filter(struct=struct).last()
+    structs = Struct.objects.select_for_update() if request.method == "POST" else Struct.objects.all()
+    struct = get_object_or_404(structs, id=id_struct)
+    article = Article.objects.filter(struct=struct).select_related("body").last()
     initial = {"changes": ""}
 
     if request.POST:
-        if request.POST.get("submit") == "delete":
-            if struct.get_children().filter(is_active=True).exists():
-                messages.error(request, _("Can not delete this article, it has children article"))
-            else:
-                article_new = article.copy(user=request.user)
-                article_new.data = {"oper": "delete"}
-                article.save()
-                struct.is_active = False
-                struct.save()
-                return redirect("app_wiki:view", struct.parent.id)
-
-        form = forms.ArticleForm(request.POST, instance=article)
+        form = forms.ArticleForm(request.POST, instance=article, initial=initial)
         if form.is_valid() and form.changed_data:
             if "changes" in form.changed_data:
                 changes = form.cleaned_data["changes"]
@@ -157,9 +170,13 @@ def edit(request, id_struct):
                 changes = "Content was changed"
             else:
                 changes = ""
-            article = Article.objects.create(struct=struct, user=request.user, **form.cleaned_data)
-            article.changes = changes
-            article.save()
+            new_article = article.copy(user=request.user)
+            new_article.title = form.cleaned_data["title"]
+            text = form.cleaned_data["body"]
+            if text != article.body_text:
+                new_article.body = ArticleBody.objects.create(body=text)
+            new_article.changes = changes
+            new_article.save()
             return redirect("app_wiki:view", struct.pk)
     else:
         form = forms.ArticleForm(instance=article, initial=initial)
@@ -219,7 +236,7 @@ def search(request):
                     Article.objects.filter(id=OuterRef("latest_article_id")).values("title")[:1]
                 ),
                 latest_article_body=Subquery(
-                    Article.objects.filter(id=OuterRef("latest_article_id")).values("body")[:1]
+                    Article.objects.filter(id=OuterRef("latest_article_id")).values("body__body")[:1]
                 ),
                 latest_article_date=Subquery(
                     Article.objects.filter(id=OuterRef("latest_article_id")).values("date")[:1]

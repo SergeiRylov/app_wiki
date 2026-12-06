@@ -3,7 +3,7 @@ from django.contrib.staticfiles import finders
 from django.test import TestCase
 from django.urls import reverse
 
-from app_wiki.models import Article, Struct
+from app_wiki.models import Article, ArticleBody, Struct
 
 
 class ConfluenceEditorTests(TestCase):
@@ -12,7 +12,8 @@ class ConfluenceEditorTests(TestCase):
         cls.user = get_user_model().objects.create_user(username="editor-test", is_staff=True)
         cls.struct = Struct.objects.create()
         cls.article = Article.objects.create(
-            struct=cls.struct, user=cls.user, title='Тест <страницы>', body='**Текст**'
+            struct=cls.struct, user=cls.user, title='Тест <страницы>',
+            body=ArticleBody.objects.create(body='**Текст**')
         )
 
     def setUp(self):
@@ -35,7 +36,7 @@ class ConfluenceEditorTests(TestCase):
         self.assertRedirects(response, reverse('app_wiki:view', args=[self.struct.pk]))
         self.assertEqual(self.struct.article_set.count(), 2)
         self.article.refresh_from_db()
-        self.assertEqual(self.article.body, '**Текст**')
+        self.assertEqual(self.article.body_text, '**Текст**')
 
     def test_invalid_title_preserves_body(self):
         response = self.client.post(self.url, {'title': '', 'body': 'Не потерять текст'})

@@ -1,3 +1,4 @@
+from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext_lazy as _
 
@@ -22,10 +23,12 @@ def index(request, id_struct):
     return render(request, "app_wiki/files/index.html", content)
 
 
+@transaction.atomic
 def add(request, id_struct):
     """Добавление фотографии"""
 
-    struct = get_object_or_404(Struct, id=id_struct)
+    structs = Struct.objects.select_for_update() if request.method == "POST" else Struct.objects.all()
+    struct = get_object_or_404(structs, id=id_struct)
     old_article = Article.objects.filter(struct=struct).last()
 
     if request.POST:
@@ -52,12 +55,14 @@ def add(request, id_struct):
     return render(request, "app_wiki/files/modal-add.html", content)
 
 
+@transaction.atomic
 def edit(request, id_struct, id_file):
     """Редактирование фотографии"""
 
-    struct = get_object_or_404(Struct, id=id_struct)
-    file = get_object_or_404(File, id=id_file)
+    structs = Struct.objects.select_for_update() if request.method == "POST" else Struct.objects.all()
+    struct = get_object_or_404(structs, id=id_struct)
     article = Article.objects.filter(struct=struct).last()
+    file = get_object_or_404(File, id=id_file, article=article)
 
     if request.POST:
         if request.POST.get("submit") == "delete":

@@ -36,6 +36,7 @@ urlpatterns = [
                 path("preview/", views.preview, name="preview"),
                 path("edit/", views.edit, name="edit"),
                 path("move/", views.move, name="move"),
+                path("delete/", views.delete, name="delete"),
                 path("", views.details, name="view"),
             ]
         ),

@@ -1,5 +1,5 @@
 from django.conf import settings
-from django.db import models
+from django.db import models, transaction
 from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
 from mptt.models import MPTTModel, TreeForeignKey
@@ -27,7 +27,7 @@ class Struct(MPTTModel):
         return self.get_article().title
 
     def get_article(self):
-        return Article.objects.filter(struct=self).last()
+        return Article.objects.filter(struct=self).select_related("body").last()
 
     def get_navigation(self):
         """
@@ -55,6 +55,15 @@ class Struct(MPTTModel):
         return result
 
 
+class ArticleBody(models.Model):
+    """Текст снимка статьи. При редактировании создаётся новая запись."""
+
+    body = models.TextField(blank=True, default="", verbose_name=_("Content"))
+
+    class Meta:
+        default_permissions = ()
+
+
 class Article(models.Model):
     struct = models.ForeignKey(Struct, on_delete=models.CASCADE)
     date = models.DateTimeField(auto_now_add=True)
@@ -64,7 +73,10 @@ class Article(models.Model):
         related_name="app_wiki_article_set",
     )
     title = models.CharField(max_length=1024, verbose_name=_("Title"))
-    body = models.TextField(null=True, blank=True, verbose_name=_("Content"))
+    body = models.ForeignKey(
+        ArticleBody, on_delete=models.PROTECT, null=True, blank=True,
+        verbose_name=_("Content"),
+    )
     
     changes = models.CharField(max_length=1024, null=True, blank=True, verbose_name=_("Changes"))
     data = models.JSONField(default=None, null=True, blank=True)
@@ -76,21 +88,25 @@ class Article(models.Model):
     def __str__(self):
         return self.title
 
+    @property
+    def body_text(self):
+        return self.body.body if self.body_id else ""
+
+    @transaction.atomic
     def copy(self, user=None):
         """Создание дубликата статьи"""
-        self_id = self.id
-        article = self
-        article.pk = None
-        article.user = user
-        article.save()
+        article = Article.objects.create(
+            struct_id=self.struct_id, user=user, title=self.title,
+            body_id=self.body_id, changes=None, data=None,
+        )
 
-        for image in Image.objects.filter(article_id=self_id):
+        for image in Image.objects.filter(article_id=self.pk):
             new = image
             new.pk = None
             new.article = article
             new.save()
 
-        for file in File.objects.filter(article_id=self_id):
+        for file in File.objects.filter(article_id=self.pk):
             new = file
             new.pk = None
             new.article = article

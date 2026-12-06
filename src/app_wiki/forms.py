@@ -2,16 +2,36 @@ from django import forms
 from django.utils.translation import gettext_lazy as _
 from mptt.forms import TreeNodeChoiceField
 
-from app_wiki.models import Article, Struct
+from app_wiki.models import Article, ArticleBody, Struct
 
 
-class ArticleCreateRootForm(forms.ModelForm):
+class ArticleTextForm(forms.ModelForm):
+    body = forms.CharField(
+        label=_("Content"), required=False, strip=False,
+        widget=forms.Textarea(attrs={"class": "markdown-editor"}),
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance.pk:
+            self.initial["body"] = self.instance.body_text
+
+    def save(self, commit=True):
+        article = super().save(commit=False)
+        text = self.cleaned_data["body"]
+        if text != article.body_text:
+            article.body = ArticleBody.objects.create(body=text)
+        if commit:
+            article.save()
+        return article
+
+
+class ArticleCreateRootForm(ArticleTextForm):
     class Meta:
         model = Article
-        fields = ("title", "body")
+        fields = ("title",)
         widgets = {
             "title": forms.TextInput(attrs={"required": True}),
-            "body": forms.Textarea(attrs={"required": False}),
         }
 
 
@@ -54,17 +74,14 @@ class ArticleMoveForm(forms.Form):
         self.initial.setdefault("parent", struct.parent_id)
 
 
-class ArticleForm(forms.ModelForm):
+class ArticleForm(ArticleTextForm):
     class Meta:
         model = Article
-        fields = ("title", "body", "changes")
-        widgets = (
-            {
-                "title": forms.TextInput(attrs={"required": True}),
-                "body": forms.Textarea(attrs={"required": False, "class": "markdown-editor"}),
-                "changes": forms.TextInput(attrs={"required": False}),
-            },
-        )
+        fields = ("title", "changes")
+        widgets = {
+            "title": forms.TextInput(attrs={"required": True}),
+            "changes": forms.TextInput(attrs={"required": False}),
+        }
         help_texts = {
             "changes": "If field is empty, content will be created automatically",
         }

@@ -8,3 +8,14 @@ app_wiki.code-workspace
 node_modules/
 build/
 dist/
+!src/app_wiki/static/node_modules/
+src/app_wiki/static/node_modules/*
+!src/app_wiki/static/node_modules/markdown-text-editor/
+src/app_wiki/static/node_modules/markdown-text-editor/*
+!src/app_wiki/static/node_modules/markdown-text-editor/LICENSE
+!src/app_wiki/static/node_modules/markdown-text-editor/THIRD-PARTY-NOTICES.md
+!src/app_wiki/static/node_modules/markdown-text-editor/dist/
+src/app_wiki/static/node_modules/markdown-text-editor/dist/*
+!src/app_wiki/static/node_modules/markdown-text-editor/dist/markdown-text-editor.css
+!src/app_wiki/static/node_modules/markdown-text-editor/dist/markdown-text-editor.min.js
+!src/app_wiki/static/node_modules/markdown-text-editor/dist/markdown-text-editor.min.js.map
