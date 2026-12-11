@@ -1,20 +1,17 @@
+{% load file_attr %}
+{% with image_url=image.file.url %}
 <figure class="card h-100 mb-0">
-    {% if url == 'view' %}
-    <a href="{{image.file.url}}">
-        <img src="{{image.file.url}}" alt="{{image.description|default:''}}" class="card-img-top" loading="lazy">
-    </a>
-    {% elif url == 'edit' %}
-    <a href="{% url 'app_wiki:images-edit' struct.id image.id %}" class="modal-link">
-        <img src="{{image.file.url}}" alt="{{image.description|default:''}}" class="card-img-top" loading="lazy">
-    </a>
+    {% if url == 'edit' %}
+    <a href="{% url 'app_wiki:images-edit' struct.id image.id %}" class="modal-link" title="{{ request.scheme }}://{{ request.get_host }}{{ image_url }}">
     {% else %}
-    <img src="{{image.file.url}}" alt="{{image.description|default:''}}" class="card-img-top" loading="lazy">
+    <a href="{{ image_url }}" target="_blank" rel="noopener" title="{{ request.scheme }}://{{ request.get_host }}{{ image_url }}">
     {% endif %}
-    <figcaption class="card-body py-2">
-        <p class="fw-semibold mb-0 text-truncate">{{image.description|default:''}}</p>
-        <p class="fs-7 text-secondary mb-0">
-            {{image.file.size}}B
-            <span class="float-end">{{image.file.width}}×{{image.file.height}}</span>
-        </p>
+        <img src="{{ image_url }}" alt="{{image.description|default:''}}" class="card-img-top" style="height: 100px; object-fit: contain;" loading="lazy">
+    </a>
+    <figcaption class="card-body p-2">
+        {% with caption=image.description|default_if_none:'' %}
+        <p class="small fw-semibold mb-0 text-truncate" title="{% if caption %}{{ caption }}{% else %}{{ image.file|file_name }}{% endif %}">{% if caption %}{{ caption }}{% else %}{{ image.file|file_name }}{% endif %}</p>
+        {% endwith %}
     </figcaption>
 </figure>
+{% endwith %}

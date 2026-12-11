@@ -1,12 +1,12 @@
-{% extends 'app_base/page.html' %}
+{% extends 'app_wiki/base.html' %}
 {% load app_base_tags %}
 
-{% block page %}
-<div class="row">
-    <div class="col-12 col-lg-9 mb-3">
+{% block wiki_page %}
+<div class="row wiki-layout">
+    <div class="col-12 col-lg-9 mb-3 wiki-main">
         {% include "app_wiki/details/block.html" %}
     </div>
-    <div class="col-12 col-lg-3">
+    <div class="col-12 col-lg-3 wiki-navigation">
         {% include "app_wiki/common/block-struct.html" %}
     </div>
 </div>

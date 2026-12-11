@@ -1,0 +1,40 @@
+.wiki-history-table th, .wiki-history-table td { vertical-align: top; }
+.wiki-history-table [data-history-version] {
+    width: 1.15rem;
+    height: 1.15rem;
+    border: 2px solid var(--bs-primary);
+    cursor: pointer;
+}
+.wiki-history-table [data-history-version]:checked {
+    background-color: var(--bs-primary);
+    border-color: var(--bs-primary);
+}
+.wiki-history-table [data-history-version]:focus-visible {
+    outline: 2px solid var(--bs-primary);
+    outline-offset: 3px;
+    box-shadow: none;
+}
+.wiki-history-table [data-history-version]:disabled {
+    opacity: .5;
+    cursor: default;
+}
+.wiki-compare-dialog { width: calc(100vw - 3rem); max-width: 1800px; }
+.wiki-compare-dialog .modal-content { height: calc(100dvh - 3.5rem); }
+.wiki-diff-scroll { overflow: auto; }
+.wiki-diff { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: .85rem; }
+.wiki-diff .diff-number-column { width: 3.5rem; }
+.wiki-diff .diff-text-column { width: calc(50% - 3.5rem); }
+.wiki-diff th { padding: 1rem; background: var(--bs-tertiary-bg); vertical-align: top; }
+.wiki-diff th + th { border-left: 2px solid var(--bs-border-color); }
+.wiki-diff td { vertical-align: top; border-bottom: 1px solid var(--bs-border-color-translucent); }
+.wiki-diff .diff-number { width: 3.5rem; padding: .15rem .5rem; text-align: right; color: var(--bs-secondary-color); background: var(--bs-tertiary-bg); user-select: none; font-family: monospace; }
+.wiki-diff pre { margin: 0; padding: .15rem .75rem; white-space: pre-wrap; overflow-wrap: anywhere; min-height: 1.5rem; color: inherit; font-size: inherit; }
+.wiki-diff .diff-left { border-right: 2px solid var(--bs-border-color); }
+.wiki-diff .diff-delete .diff-left:not(.diff-empty), .wiki-diff .diff-replace .diff-left:not(.diff-empty) { background: var(--bs-danger-bg-subtle); }
+.wiki-diff .diff-insert .diff-right:not(.diff-empty), .wiki-diff .diff-replace .diff-right:not(.diff-empty) { background: var(--bs-success-bg-subtle); }
+.wiki-diff .diff-empty { background: var(--bs-tertiary-bg); }
+@media (max-width: 767px) {
+    .wiki-compare-dialog { width: calc(100vw - 1rem); margin: .5rem; }
+    .wiki-compare-dialog .modal-content { height: calc(100dvh - 1rem); }
+    .wiki-diff { min-width: 700px; }
+}

@@ -1,6 +1,5 @@
 {% load i18n %}
 
-<p class="float-start">&nbsp</p>
 {% if request.user.is_authenticated %}
 <ul class="nav nav-tabs">
     <li class="nav-item">
@@ -14,13 +13,8 @@
         </a>
     </li>
     <li class="nav-item">
-        <a class="nav-link{% if active == 'images' %} active{% endif %}" aria-current="page" href="{% url 'app_wiki:images-index' struct.id %}">
-            {% trans 'Images' %}
-        </a>
-    </li>
-    <li class="nav-item">
         <a class="nav-link{% if active == 'files' %} active{% endif %}" aria-current="page" href="{% url 'app_wiki:files-index' struct.id %}">
-            {% trans 'Files' %}
+            Файлы
         </a>
     </li>
     <li class="nav-item">
@@ -28,7 +22,7 @@
             {% trans 'History' %}
         </a>
     </li>
-    {% if request.user.is_active and request.user.is_staff and struct.is_active %}
+    {% if request.user.is_active and request.user.is_staff and struct.is_active and not hide_actions %}
     <li class="nav-item dropdown">
         <button class="nav-link dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">Изменить</button>
         <ul class="dropdown-menu dropdown-menu-end">

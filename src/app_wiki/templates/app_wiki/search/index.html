@@ -1,13 +1,10 @@
-{% extends 'app_base/page.html' %}
+{% extends 'app_wiki/base.html' %}
 {% load app_base_tags %}
 
-{% block page %}
+{% block wiki_page %}
 <div class="row">
-    <div class="col-9">
+    <div class="col-12">
         {% include "app_wiki/search/block-results.html" %}
-    </div>
-    <div class="col-3">
-        {#% include "app_wiki/search/block-last-changes.html" %#}
     </div>
 </div>
 {% endblock %}

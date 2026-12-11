@@ -15,11 +15,12 @@
         controller = request;
         result.hidden = true;
         content.replaceChildren();
-        status.className = 'text-body-secondary';
+        status.hidden = false;
+        status.className = 'p-5 text-center text-body-secondary';
         status.textContent = 'Загрузка предпросмотра…';
         const data = new FormData();
         data.set('body', form.elements.body.value);
-        document.getElementById('previewTitle').textContent = form.elements.title.value;
+        document.getElementById('previewModalLabel').textContent = form.elements.title.value.trim() || 'Предпросмотр статьи';
 
         try {
             const response = await fetch(button.dataset.previewUrl, {
@@ -38,6 +39,7 @@
             if (request.signal.aborted) return;
             content.innerHTML = payload.html;
             status.textContent = data.get('body').trim() ? '' : 'Содержимое статьи пусто.';
+            status.hidden = Boolean(data.get('body').trim());
             result.hidden = false;
         } catch (error) {
             if (request.signal.aborted) return;
@@ -46,5 +48,6 @@
         }
     });
 
+    modal.addEventListener('shown.bs.modal', () => document.getElementById('previewClose').focus());
     modal.addEventListener('hide.bs.modal', () => controller?.abort());
 })();

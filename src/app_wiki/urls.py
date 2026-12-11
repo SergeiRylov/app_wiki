@@ -1,6 +1,6 @@
 from django.urls import include, path
 
-from app_wiki.views import files, images, views
+from app_wiki.views import files, history, images, views
 
 app_name = "app_wiki"
 
@@ -32,7 +32,9 @@ urlpatterns = [
                         ]
                     ),
                 ),
-                path("history/", views.history, name="history"),
+                path("history/", history.index, name="history"),
+                path("history/compare/", history.compare, name="history-compare"),
+                path("history/<int:version_id>/rollback/", history.rollback, name="history-rollback"),
                 path("preview/", views.preview, name="preview"),
                 path("edit/", views.edit, name="edit"),
                 path("move/", views.move, name="move"),

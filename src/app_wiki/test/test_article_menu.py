@@ -28,9 +28,9 @@ class ArticleMenuTests(TestCase):
         ))
         self.assertContains(response, f'class="dropdown-item text-danger modal-link" href="{self.url}"')
 
-    def test_editor_has_no_delete_control(self):
+    def test_editor_delete_uses_confirmation_link_not_form_submit(self):
         response = self.client.get(reverse("app_wiki:edit", args=[self.page.pk]))
-        self.assertNotContains(response, self.url)
+        self.assertContains(response, f'class="dropdown-item text-danger modal-link" href="{self.url}"')
         self.assertNotContains(response, 'value="delete"')
         self.assertNotContains(response, '>Удалить</button>')
 

@@ -2,19 +2,18 @@
     <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable modal-fullscreen-sm-down">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="previewModalLabel">Предпросмотр статьи</h5>
+                <h5 class="modal-title text-break" id="previewModalLabel">Предпросмотр статьи</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
             </div>
             <div class="modal-body p-0">
-                <div id="previewStatus" class="px-3" role="status" aria-live="polite"></div>
+                <div id="previewStatus" class="p-5 text-center text-body-secondary" role="status" aria-live="polite"></div>
                 <div id="previewResult" hidden>
-                    <h3 id="previewTitle" class="m-3 text-break"></h3>
                     <div id="previewContent" class="wiki-content"></div>
                 </div>
             </div>
             <div class="modal-footer">
                 <span class="text-body-secondary me-auto small">Предпросмотр не сохраняет изменения.</span>
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Закрыть</button>
+                <button type="button" id="previewClose" class="btn btn-secondary" data-bs-dismiss="modal">Закрыть</button>
             </div>
         </div>
     </div>

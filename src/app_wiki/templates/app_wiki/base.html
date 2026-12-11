@@ -1,0 +1,16 @@
+{% extends 'app_base/page.html' %}
+{% load static %}
+
+{% block css %}
+{{ block.super }}
+<link href="{% static 'app_wiki/css/wiki-design.css' %}" rel="stylesheet">
+{% endblock %}
+
+{% block page %}
+<section class="wiki-design" data-wiki-design="adminlte" aria-label="Wiki">
+    {% block wiki_design_controls %}{% endblock %}
+    <div class="wiki-design-body">
+        {% block wiki_page %}{% endblock %}
+    </div>
+</section>
+{% endblock %}

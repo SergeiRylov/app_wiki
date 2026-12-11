@@ -5,11 +5,14 @@
             <i class="bi bi-arrow-left me-1" aria-hidden="true"></i> Закрыть
         </a>
         <div class="wiki-editor-state">
-            <span class="wiki-editor-badge">Редактирование</span>
             <span id="editorSaveStatus" role="status" aria-live="polite">Изменений нет</span>
+            <div class="wiki-admin-editor-title">
+                {% include 'app_wiki/menu.html' with active='edit' %}
+            </div>
+            <span class="wiki-editor-badge">Редактирование</span>
         </div>
         <div class="wiki-editor-actions">
-            <button type="button" class="btn btn-outline-secondary" id="editorFocus" aria-pressed="false" title="Скрыть меню Bakara и расширить рабочую область">
+            <button type="button" class="btn btn-outline-secondary" id="editorFocus" aria-pressed="false" title="Расширить документ внутри Wiki">
                 <i class="bi bi-arrows-fullscreen" aria-hidden="true"></i><span class="d-none d-md-inline ms-1">Фокус</span>
             </button>
             <button type="button" class="btn btn-outline-secondary" id="previewBtn"
@@ -17,6 +20,7 @@
                 <i class="bi bi-eye me-1" aria-hidden="true"></i><span>Предпросмотр</span>
             </button>
             <button type="submit" class="btn btn-primary" id="editorSave">Сохранить изменения</button>
+            <a href="{% url 'app_wiki:view' struct.id %}" class="btn btn-secondary wiki-admin-editor-cancel">Отмена</a>
         </div>
     </header>
 
@@ -35,19 +39,26 @@
                 {% if link %}<span aria-hidden="true">/</span><a href="{{ link }}">{{ label }}</a>{% endif %}
                 {% endfor %}
             </nav>
-            <label class="visually-hidden" for="id_title">Заголовок страницы</label>
+            <div class="wiki-editor-title-field">
+            <label class="wiki-editor-field-label" for="id_title">Заголовок страницы <span class="text-danger" aria-hidden="true">*</span></label>
             <input type="text" name="title" id="id_title" class="wiki-editor-title" placeholder="Название страницы"
                 value="{{ form.title.value|default_if_none:'' }}" maxlength="1024" required {% if form.title.errors %}aria-invalid="true" aria-describedby="titleErrors"{% endif %}>
             <div id="titleErrors" class="text-danger">{{ form.title.errors }}</div>
-            <label class="visually-hidden" for="id_body">Содержимое страницы</label>
+            </div>
+            <label class="wiki-editor-field-label" for="id_body">Содержимое страницы</label>
             <textarea name="body" id="id_body" class="wiki-editor-body" rows="22" {% if form.body.errors %}aria-invalid="true" aria-describedby="bodyErrors"{% endif %}>{{ form.body.value|default_if_none:'' }}</textarea>
             <div id="bodyErrors" class="text-danger">{{ form.body.errors }}</div>
             <div class="wiki-editor-revision">
-                <label for="id_changes">Комментарий к изменению <span class="text-body-secondary">· необязательно</span></label>
-                <input type="text" name="changes" id="id_changes" class="form-control" maxlength="1024"
-                    value="{{ form.changes.value|default_if_none:'' }}" placeholder="Например: уточнил порядок настройки"
+                <a href="#wikiRevisionComment" role="button" data-bs-toggle="collapse"
+                    aria-expanded="{% if form.changes.value or form.changes.errors %}true{% else %}false{% endif %}"
+                    aria-controls="wikiRevisionComment" id="wikiRevisionCommentToggle">Комментарий к изменению<span class="wiki-revision-triangle" aria-hidden="true"></span></a>
+                <div id="wikiRevisionComment" class="collapse{% if form.changes.value or form.changes.errors %} show{% endif %}">
+                <input type="text" name="changes" id="id_changes" class="form-control mt-2" maxlength="1024"
+                    aria-labelledby="wikiRevisionCommentToggle"
+                    value="{{ form.changes.value|default_if_none:'' }}"
                     {% if form.changes.errors %}aria-invalid="true" aria-describedby="changesErrors"{% endif %}>
                 <div id="changesErrors" class="text-danger">{{ form.changes.errors }}</div>
+                </div>
             </div>
         </article>
         <aside class="wiki-editor-help" aria-label="Помощь редактора">

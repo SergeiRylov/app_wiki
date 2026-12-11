@@ -1,23 +1,36 @@
-{% extends 'app_base/page.html' %}
+{% extends 'app_wiki/base.html' %}
 {% load static %}
 
 {% block css %}
+{{ block.super }}
 <link href="{% static 'app_wiki/css/wiki-content.css' %}" rel="stylesheet">
 <link href="{% static 'node_modules/markdown-text-editor/dist/markdown-text-editor.css' %}" rel="stylesheet">
 <link href="{% static 'app_wiki/css/confluence-editor.css' %}?v=2" rel="stylesheet">
+<link href="{% static 'app_wiki/css/wiki-body-editor.css' %}?v=2" rel="stylesheet">
 {% endblock %}
 
 {% block pagetitle %}Редактирование страницы{% endblock %}
 
-{% block page %}
-<div class="wiki-editor-shell">
-    {% include 'app_wiki/edit/block.html' %}
+{% block wiki_page %}
+<div class="row wiki-layout">
+    <div class="col-12 col-lg-9 mb-3 wiki-main">
+        <div class="wiki-editor-shell">
+            {% include 'app_wiki/edit/block.html' %}
+        </div>
+    </div>
+    <div class="col-12 col-lg-3 wiki-navigation">
+        {% block wiki_sidebar %}
+        {% include 'app_wiki/common/block-struct.html' %}
+        {% endblock %}
+    </div>
 </div>
 {% include 'app_wiki/edit/modal-preview.html' %}
+{% include 'app_wiki/edit/modal-body-editor.html' %}
 {% endblock %}
 
 {% block js %}
 <script src="{% static 'app_wiki/js/article-preview.js' %}"></script>
 <script src="{% static 'node_modules/markdown-text-editor/dist/markdown-text-editor.min.js' %}"></script>
 <script type="module" src="{% static 'app_wiki/js/confluence-editor.js' %}"></script>
+<script type="module" src="{% static 'app_wiki/js/wiki-body-editor.js' %}?v=3"></script>
 {% endblock %}

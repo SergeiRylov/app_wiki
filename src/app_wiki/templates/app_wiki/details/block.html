@@ -1,19 +1,13 @@
 {% load static %}
 
 <link rel="stylesheet" href="{% static 'app_wiki/css/wiki-content.css' %}">
-<div class="card wiki-article">
-    <div class="card-header px-3">
-        <div class="d-flex align-items-center flex-wrap gap-3">
-            <div class="ms-auto">
-                {% include 'app_wiki/menu.html' with active='view' %}
-            </div>
-        </div>
-    </div>
+<div class="card wiki-article wiki-page-card">
+    {% include 'app_wiki/common/page-header.html' with active='view' %}
     <div class="card-body m-0 p-0">
         <div class="wiki-content">{{ article.rendered_body|safe|default:'' }}</div>
         {% if article.image_set.count > 0 or article.file_set.count > 0 %}
         <div class="p-3">
-            <div class="row row-cols-4 g-3" id="gallery-grid">
+            <div class="row row-cols-2 row-cols-sm-3 row-cols-xl-6 g-2" id="gallery-grid">
                 {% for image in article.image_set.all %}
                 <div class="col">
                     {% include 'app_wiki/images/card.html' with url='view' %}
@@ -27,8 +21,5 @@
             </div>
         </div>
         {% endif %}
-    </div>
-    <div class="card-footer">
-        {{ article.date }} {{ article.user }}
     </div>
 </div>

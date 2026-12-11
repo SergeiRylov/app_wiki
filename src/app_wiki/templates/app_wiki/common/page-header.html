@@ -1,0 +1,11 @@
+<div class="card-header px-3 wiki-page-header">
+    <div class="wiki-page-header-row">
+        {% if active == 'view' %}
+        <span class="wiki-article-meta text-muted">{{ article.date }} {{ article.user }}</span>
+        {% endif %}
+        {% if header_message %}<span class="wiki-page-message">{{ header_message }}</span>{% endif %}
+        <div class="wiki-page-menu">
+            {% include 'app_wiki/menu.html' %}
+        </div>
+    </div>
+</div>

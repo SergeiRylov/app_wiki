@@ -1,0 +1,21 @@
+<div class="modal fade" id="wikiBodyEditorModal" tabindex="-1" aria-labelledby="wikiBodyEditorTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-fullscreen-sm-down wiki-body-editor-dialog">
+        <div class="modal-content">
+            <div class="modal-header gap-3 flex-wrap">
+                <h2 class="modal-title fs-5" id="wikiBodyEditorTitle">{{ form.title.value|default_if_none:'' }}</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+            </div>
+            <div class="modal-body d-flex flex-column">
+                <label class="visually-hidden" for="wikiBodyEditorText">Содержание статьи</label>
+                <textarea id="wikiBodyEditorText" class="form-control flex-grow-1" aria-describedby="wikiBodyEditorHint"></textarea>
+            </div>
+            <div class="modal-footer gap-3 flex-wrap">
+                <p class="small text-body-secondary m-0 me-auto" id="wikiBodyEditorHint">Сохранить — перенести текст в форму. Для публикации затем нажмите «Сохранить изменения».</p>
+                <div class="d-flex gap-2 ms-auto">
+                    <button type="button" class="btn btn-primary" id="wikiBodyEditorApply">Сохранить</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

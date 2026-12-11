@@ -1,0 +1,24 @@
+<div class="modal-dialog modal-dialog-scrollable wiki-compare-dialog">
+    <div class="modal-content">
+        <div class="modal-header">
+            <div><h4 class="modal-title">Сравнение версий</h4><div class="small text-body-secondary">{{ struct }} · красным — удалено, зелёным — добавлено</div></div>
+            <button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+        </div>
+        <div class="modal-body p-0">
+            <div class="p-3 border-bottom"><ul class="mb-0">{% for change in summary %}<li>{{ change }}</li>{% endfor %}</ul></div>
+            <div class="wiki-diff-scroll">
+                <table class="wiki-diff mb-0" aria-label="Построчное сравнение текста">
+                    <colgroup><col class="diff-number-column"><col class="diff-text-column"><col class="diff-number-column"><col class="diff-text-column"></colgroup>
+                    <thead><tr>
+                        <th colspan="2"><div>{% if left %}#{{ left.pk }} · {{ left.date }}{% else %}До создания{% endif %}</div><div class="fw-normal small">{{ left.user.get_full_name|default:left.user }}<br>{{ left.title|default:'—' }}<br>Раздел: {{ left_parent }}</div></th>
+                        <th colspan="2"><div>#{{ right.pk }} · {{ right.date }}</div><div class="fw-normal small">{{ right.user.get_full_name|default:right.user }}<br>{{ right.title }}<br>Раздел: {{ right_parent }}</div></th>
+                    </tr></thead>
+                    <tbody>{% for row in rows %}
+                        <tr class="diff-{{ row.kind }}"><td class="diff-number">{{ row.left_number }}</td><td class="diff-left{% if not row.left_number %} diff-empty{% endif %}"><pre>{{ row.left }}</pre></td><td class="diff-number">{{ row.right_number }}</td><td class="diff-right{% if not row.right_number %} diff-empty{% endif %}"><pre>{{ row.right }}</pre></td></tr>
+                    {% empty %}<tr><td colspan="4" class="p-4 text-center text-body-secondary">Текст обеих версий пуст.</td></tr>{% endfor %}</tbody>
+                </table>
+            </div>
+        </div>
+        <div class="modal-footer"><span class="small text-body-secondary me-auto">Исходный Markdown · изменения вложений и расположения указаны выше</span><button class="btn btn-secondary" type="button" data-bs-dismiss="modal">Закрыть</button></div>
+    </div>
+</div>

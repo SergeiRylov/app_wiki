@@ -1,0 +1,83 @@
+/* Все правила ограничены рабочей областью Wiki, не оболочкой сайта. */
+.wiki-design { min-width: 0; margin-bottom: 0; }
+.wiki-design .wiki-editor-shell,
+.wiki-design .wiki-page-card,
+.wiki-design .wiki-navigation > .card { margin-bottom: 0; }
+.wiki-design .wiki-main.mb-3 { margin-bottom: 0 !important; }
+@media (max-width: 991.98px) {
+    .wiki-design .wiki-layout { row-gap: .75rem; }
+}
+.wiki-design-switch:not([hidden]) { display: inline-flex; gap: 0; vertical-align: middle; }
+.wiki-design-switch[hidden] { display: none !important; }
+.wiki-design-switch > .btn { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 30px; padding: 4px; line-height: 1; }
+.wiki-design-switch > .btn.active { background: var(--bs-primary); border-color: var(--bs-primary); color: #fff; }
+.wiki-design .wiki-main, .wiki-design .wiki-navigation { min-width: 0; }
+.wiki-design .wiki-page-header-row { display: flex; align-items: center; flex-wrap: wrap; gap: .65rem; }
+.wiki-design .wiki-page-menu { min-width: 0; margin-left: auto; }
+.wiki-design .wiki-page-header .nav-tabs { border-bottom: 0; }
+.wiki-design .wiki-page-header .nav-link { white-space: nowrap; }
+.wiki-design .wiki-page-message { padding-bottom: .75rem; color: var(--bs-secondary-color); font-size: .85rem; }
+.wiki-design[data-wiki-design="adminlte"] .wiki-page-card { border-top: 3px solid var(--bs-primary); box-shadow: var(--bs-box-shadow-sm); }
+.wiki-design[data-wiki-design="adminlte"] .wiki-page-header { padding-top: .5rem; padding-bottom: .5rem; }
+.wiki-design[data-wiki-design="adminlte"] .wiki-page-header .nav-link,
+.wiki-design[data-wiki-design="adminlte"] .wiki-editor-state .nav-link { padding-top: .375rem; padding-bottom: .375rem; line-height: 1.5; }
+.wiki-design[data-wiki-design="adminlte"] .wiki-page-message { padding-bottom: 0; }
+
+/* AdminLTE: обычная карточка и поля формы, без отдельного листа документа. */
+.wiki-design .wiki-admin-editor-title,
+.wiki-design .wiki-admin-editor-cancel { display: none; }
+.wiki-design[data-wiki-design="adminlte"] .wiki-editor-form { display: flex; flex-direction: column; background: var(--bs-body-bg); border-radius: var(--bs-border-radius); border-top: 3px solid var(--bs-primary); box-shadow: var(--bs-box-shadow-sm); }
+.wiki-design[data-wiki-design="adminlte"] .wiki-editor-topbar { display: contents; }
+.wiki-design[data-wiki-design="adminlte"] .wiki-editor-close,
+.wiki-design[data-wiki-design="adminlte"] .wiki-editor-badge,
+.wiki-design[data-wiki-design="adminlte"] #editorFocus { display: none; }
+.wiki-design[data-wiki-design="adminlte"] .wiki-admin-editor-title { display: block; min-width: 0; margin: 0 0 0 auto; font-size: 1rem; font-weight: 400; color: var(--bs-body-color); }
+.wiki-design[data-wiki-design="adminlte"] .wiki-editor-state { order: 0; padding: .5rem 1rem; border-bottom: 1px solid var(--bs-border-color); }
+.wiki-design[data-wiki-design="adminlte"] .wiki-editor-state .nav-tabs { border-bottom: 0; }
+.wiki-design[data-wiki-design="adminlte"] .wiki-editor-state .nav-link { white-space: nowrap; }
+.wiki-design[data-wiki-design="adminlte"] #editorSaveStatus { padding-bottom: 0; text-align: left; }
+.wiki-design[data-wiki-design="adminlte"] .wiki-editor-form > .alert { order: 1; }
+.wiki-design[data-wiki-design="adminlte"] .wiki-editor-actions { order: 3; margin-left: 0; padding: .75rem 1rem; border-top: 1px solid var(--bs-border-color); background: var(--bs-tertiary-bg); border-radius: 0 0 var(--bs-border-radius) var(--bs-border-radius); }
+.wiki-design[data-wiki-design="adminlte"] #editorSave { order: 0; margin-left: 0; }
+.wiki-design[data-wiki-design="adminlte"] #previewBtn { margin-left: auto; }
+.wiki-design[data-wiki-design="adminlte"] .wiki-admin-editor-cancel { display: inline-block; order: -1; margin-left: 0; }
+.wiki-design[data-wiki-design="adminlte"] .wiki-editor-field-label { display: block; margin-bottom: .5rem; font-weight: 600; }
+.wiki-design[data-wiki-design="adminlte"] .wiki-editor-workspace { display: block; padding: 0; order: 2; }
+.wiki-design[data-wiki-design="adminlte"] .wiki-editor-paper { max-width: none; padding: 1rem; border: 0; box-shadow: none; border-radius: 0; }
+.wiki-design[data-wiki-design="adminlte"] .wiki-editor-help,
+.wiki-design[data-wiki-design="adminlte"] .wiki-editor-path { display: none; }
+.wiki-design[data-wiki-design="adminlte"] .wiki-editor-title { padding: .375rem .75rem; font-size: 1.25rem; font-weight: 400; border: 1px solid var(--bs-border-color); background: var(--bs-body-bg); border-radius: var(--bs-border-radius); margin-bottom: 1rem; }
+.wiki-design[data-wiki-design="adminlte"] .wiki-editor-revision { margin-top: 1rem; padding-top: 0; }
+.wiki-design .wiki-revision-triangle { display: inline-block; width: 0; height: 0; margin-left: .5rem; border-top: .3em solid transparent; border-bottom: .3em solid transparent; border-left: .4em solid currentColor; vertical-align: .05em; }
+.wiki-design #wikiRevisionCommentToggle[aria-expanded="true"] .wiki-revision-triangle { transform: rotate(90deg); }
+
+/* Confluence: дерево страниц слева, спокойный документ справа. */
+.wiki-design[data-wiki-design="confluence"] { --wiki-accent: #0c66e4; --wiki-surface: var(--bs-body-bg); --wiki-line: var(--bs-border-color); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+.wiki-design[data-wiki-design="confluence"] .wiki-design-body { padding: 1.5rem; background: var(--wiki-surface); border: 1px solid var(--wiki-line); border-radius: 3px; }
+.wiki-design[data-wiki-design="confluence"] .wiki-navigation { order: -1; }
+.wiki-design[data-wiki-design="confluence"] .card { border: 0; border-radius: 0; box-shadow: none; background: transparent; }
+.wiki-design[data-wiki-design="confluence"] .card-header { background: transparent; border-bottom: 1px solid var(--wiki-line); padding-top: .75rem; padding-bottom: .75rem; }
+.wiki-design[data-wiki-design="confluence"] .card-footer { background: transparent; border-top: 1px solid var(--wiki-line); color: var(--bs-secondary-color); font-size: .8125rem; }
+.wiki-design[data-wiki-design="confluence"] .wiki-navigation .card { background: var(--bs-tertiary-bg); border-radius: 3px; }
+.wiki-design[data-wiki-design="confluence"] .wiki-navigation .card-title { font-size: .9375rem; font-weight: 600; }
+.wiki-design[data-wiki-design="confluence"] .wiki-navigation .card-body { font-size: .875rem; line-height: 1.9; overflow-wrap: anywhere; }
+.wiki-design[data-wiki-design="confluence"] .wiki-navigation a { text-decoration: none; }
+.wiki-design[data-wiki-design="confluence"] .wiki-navigation a:hover { text-decoration: underline; }
+.wiki-design[data-wiki-design="confluence"] .wiki-content { max-width: 960px; margin-inline: auto; padding-block: 1.5rem; line-height: 1.75; }
+.wiki-design[data-wiki-design="confluence"] .wiki-content h1,
+.wiki-design[data-wiki-design="confluence"] .wiki-content h2,
+.wiki-design[data-wiki-design="confluence"] .wiki-content h3 { font-weight: 600; letter-spacing: -.02em; }
+.wiki-design[data-wiki-design="confluence"] .wiki-content blockquote { border-left: 3px solid var(--wiki-accent); padding: .5rem 1rem; background: var(--bs-tertiary-bg); }
+.wiki-design[data-wiki-design="confluence"] .wiki-editor-form { border: 0; border-radius: 0; }
+.wiki-design[data-wiki-design="confluence"] .wiki-editor-paper { box-shadow: none; }
+.wiki-design[data-wiki-design="confluence"] .wiki-editor-field-label { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+@media (max-width: 991.98px) {
+    .wiki-design[data-wiki-design="confluence"] .wiki-design-body { padding: .5rem; }
+    .wiki-design[data-wiki-design="confluence"] .wiki-navigation { order: 0; }
+}
+.wiki-design[data-wiki-design="adminlte"] .wiki-editor-paper .markdown-editor-wrapper { display: flex; flex-direction: column; height: var(--wiki-editor-input-height, 40vh) !important; min-height: 120px !important; }
+.wiki-design[data-wiki-design="adminlte"] .wiki-editor-paper .markdown-editor-wrapper > :not(.textarea-wrapper) { flex-shrink: 0; }
+.wiki-design[data-wiki-design="adminlte"] .wiki-editor-paper .textarea-wrapper { flex: 1 1 0; height: auto !important; min-height: 0; overflow: hidden; }
+.wiki-design[data-wiki-design="adminlte"] .wiki-editor-paper .editor-textarea { height: 100% !important; min-height: 0 !important; overflow-y: auto; resize: none; }
+.wiki-design[data-wiki-design="adminlte"] .wiki-editor-body { height: var(--wiki-editor-input-height, 40vh); min-height: 180px; }
+.wiki-design[data-wiki-design="adminlte"] .textarea-wrapper > textarea { height: 100% !important; min-height: 0 !important; overflow-y: auto; resize: none; }

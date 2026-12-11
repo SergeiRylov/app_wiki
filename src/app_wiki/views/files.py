@@ -1,9 +1,11 @@
+from pathlib import PurePosixPath
+
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
-from django.utils.translation import gettext_lazy as _
 
 from app_wiki import forms
-from app_wiki.models import Article, File, Struct
+from app_wiki.attachments import is_image
+from app_wiki.models import Article, File, Image, Struct
 from app_wiki.views import functions
 
 TITLE = "app_wiki"
@@ -25,7 +27,7 @@ def index(request, id_struct):
 
 @transaction.atomic
 def add(request, id_struct):
-    """Добавление фотографии"""
+    """Общая загрузка файлов и изображений."""
 
     structs = Struct.objects.select_for_update() if request.method == "POST" else Struct.objects.all()
     struct = get_object_or_404(structs, id=id_struct)
@@ -37,17 +39,18 @@ def add(request, id_struct):
             files = request.FILES.getlist("files")
             if files:
                 article = old_article.copy(user=request.user)
-                article.changes = _("File(s) added")
+                article.changes = ("Добавлены файлы: " + ", ".join(fl.name for fl in files))[:1024]
                 article.save()
                 for fl in files:
-                    file = File.objects.create(
+                    model = Image if is_image(fl) else File
+                    file = model.objects.create(
                         user=request.user, article=article, file=fl
                     )
                     if form.cleaned_data["description"]:
                         file.description = form.cleaned_data["description"]
                     file.save()
 
-        return redirect(request.META["HTTP_REFERER"])
+            return redirect("app_wiki:files-index", id_struct=struct.pk)
     else:
         form = forms.AttachForm()
 
@@ -57,7 +60,7 @@ def add(request, id_struct):
 
 @transaction.atomic
 def edit(request, id_struct, id_file):
-    """Редактирование фотографии"""
+    """Редактирование файла."""
 
     structs = Struct.objects.select_for_update() if request.method == "POST" else Struct.objects.all()
     struct = get_object_or_404(structs, id=id_struct)
@@ -67,7 +70,7 @@ def edit(request, id_struct, id_file):
     if request.POST:
         if request.POST.get("submit") == "delete":
             new_article = article.copy(user=request.user)
-            new_article.changes = _("Deleted File")
+            new_article.changes = f"Удалён файл: {PurePosixPath(file.file.name).name}"[:1024]
             new_article.save()
             for fl in File.objects.filter(article=new_article):
                 if fl.file.path == file.file.path:
@@ -79,14 +82,14 @@ def edit(request, id_struct, id_file):
             )
             if form.is_valid() and form.changed_data:
                 new_article = article.copy(user=request.user)
-                new_article.changes = _("Changed file description")
+                new_article.changes = f"Изменено описание файла: {PurePosixPath(file.file.name).name}"[:1024]
                 new_article.save()
                 for fl in File.objects.filter(article=new_article):
                     if fl.file.path == file.file.path:
                         fl.description = form.cleaned_data["description"]
                         fl.save()
                         break
-        return redirect(request.META["HTTP_REFERER"])
+        return redirect("app_wiki:files-index", id_struct=struct.pk)
     else:
         form = forms.AttachForm(initial={"description": file.description})
 

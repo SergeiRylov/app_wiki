@@ -1,27 +1,37 @@
-{% load i18n %}
-
-<div class="card">
-    <div class="card-header">
-        <h4 class="card-title">
-        </h4>
-        <div class="card-tools">
-            {% include 'app_wiki/menu.html' with active='history' %}
+<div class="card wiki-page-card">
+    {% include 'app_wiki/common/page-header.html' with active='history' %}
+    <div class="card-body m-0 p-0">
+        <div class="table-responsive">
+            <table class="table table-sm align-top mb-0 wiki-history-table">
+                <thead><tr><th>Дата</th><th>Автор</th><th>Что изменилось</th><th class="text-center"><span class="visually-hidden">Выбор версий для сравнения</span></th></tr></thead>
+                <tbody>
+                {% for version in versions %}
+                    <tr>
+                        <td class="text-nowrap">{{ version.date }}
+                        </td>
+                        <td>{{ version.user.get_full_name|default:version.user }}</td>
+                        <td><ul class="list-unstyled mb-0">{% for change in version.summary %}<li>{{ change }}</li>{% endfor %}</ul>
+                            {% if version.changes %}<div class="small text-body-secondary mt-1">Комментарий: {{ version.changes }}</div>{% endif %}
+                            {% if version.pk != article.pk and struct.is_active %}<a class="small modal-link" href="{% url 'app_wiki:history-rollback' struct.pk version.pk %}">Восстановить</a>{% endif %}
+                        </td>
+                        <td class="text-center">
+                            <input type="checkbox" class="form-check-input rounded-circle" data-history-version value="{{ version.pk }}" aria-label="Выбрать версию от {{ version.date }} для сравнения">
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
         </div>
-    </div>
-    <div class="card-body p-0">
-        <table class="table">
-            <tr>
-                <th width="20%">{% trans 'Date' %}</th>
-                <th>{% trans 'User' %}</th>
-                <th>{% trans 'Changes' %}</th>
-            </tr>
-            {% for article in struct.article_set.all %}
-            <tr>
-                <td>{{article.date}}</td>
-                <td>{{article.user.get_full_name|default:article.user|default:'-'}}</td>
-                <td>{{article.changes|default:''}}</td>
-            </tr>
-            {% endfor %}
-        </table>
+        <div class="p-3 border-top d-flex align-items-center gap-3">
+            <button type="button" class="btn btn-primary btn-sm" data-history-compare data-compare-url="{% url 'app_wiki:history-compare' struct.pk %}" disabled>Сравнить</button>
+            <span class="small text-body-secondary" data-history-selection role="status" aria-live="polite">Выберите две записи для сравнения</span>
+            <a hidden class="modal-link" data-history-compare-link href="#">Открыть сравнение</a>
+        </div>
+        {% if versions.has_other_pages %}<nav aria-label="Страницы истории"><ul class="pagination">
+            {% if versions.has_previous %}<li class="page-item"><a class="page-link" href="{% querystring page=versions.previous_page_number %}">Назад</a></li>{% endif %}
+            <li class="page-item active"><span class="page-link">{{ versions.number }} / {{ versions.paginator.num_pages }}</span></li>
+            {% if versions.has_next %}<li class="page-item"><a class="page-link" href="{% querystring page=versions.next_page_number %}">Далее</a></li>{% endif %}
+        </ul>
+        </nav>{% endif %}
     </div>
 </div>

@@ -101,6 +101,8 @@ def move(request, id_struct):
                     "oper": "move",
                     "old_parent_id": old_parent_id,
                     "new_parent_id": parent_id,
+                    "old_parent_title": old_parent,
+                    "new_parent_title": new_parent,
                 }
                 article.save()
             return redirect("app_wiki:view", struct.pk)
@@ -163,11 +165,11 @@ def edit(request, id_struct):
             if "changes" in form.changed_data:
                 changes = form.cleaned_data["changes"]
             elif "title" in form.changed_data and "body" in form.changed_data:
-                changes = "Title and content was changed"
+                changes = "Изменены заголовок и текст статьи"
             elif "title" in form.changed_data:
-                changes = "Title was changed"
+                changes = "Изменён заголовок статьи"
             elif "body" in form.changed_data:
-                changes = "Content was changed"
+                changes = "Изменён текст статьи"
             else:
                 changes = ""
             new_article = article.copy(user=request.user)

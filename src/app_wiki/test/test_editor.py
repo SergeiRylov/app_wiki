@@ -29,7 +29,8 @@ class ConfluenceEditorTests(TestCase):
         self.assertContains(response, 'id="previewContent" class="wiki-content"')
         self.assertContains(response, 'Тест &lt;страницы&gt;')
         self.assertNotContains(response, 'value="delete"')
-        self.assertNotContains(response, 'nav nav-tabs')
+        self.assertContains(response, 'nav nav-tabs')
+        self.assertContains(response, 'nav-link active" aria-current="page" href="' + self.url)
 
     def test_save_creates_version_and_returns_to_document(self):
         response = self.client.post(self.url, {

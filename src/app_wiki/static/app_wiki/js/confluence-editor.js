@@ -20,6 +20,32 @@ if (form) {
         toolbar: ['heading', 'bold', 'italic', 'strikethrough', 'blockquote', 'ul', 'ol', 'checklist', 'code', 'codeblock', 'hr', 'table', 'link', 'undo', 'redo'],
         onChange: updateStatus,
     });
+    const shell = form.closest('.wiki-editor-shell');
+    const designRoot = form.closest('[data-wiki-design]');
+    let fitFrame;
+    const fitEditor = () => {
+        cancelAnimationFrame(fitFrame);
+        fitFrame = requestAnimationFrame(() => {
+            if (designRoot.dataset.wikiDesign !== 'adminlte') return;
+            const input = form.querySelector('.markdown-editor-wrapper') || form.elements.body;
+            const footer = document.querySelector('.app-footer');
+            const main = form.closest('.app-main');
+            const bottomPadding = main ? parseFloat(getComputedStyle(main).paddingBottom) : 0;
+            const available = window.innerHeight - (form.getBoundingClientRect().top + window.scrollY)
+                - (footer ? footer.offsetHeight : 0) - bottomPadding;
+            const otherHeight = form.offsetHeight - input.offsetHeight;
+            shell.style.setProperty('--wiki-editor-input-height', `${Math.max(120, available - otherHeight)}px`);
+        });
+    };
+    window.addEventListener('resize', fitEditor);
+    new MutationObserver(fitEditor).observe(designRoot, {
+        attributes: true, attributeFilter: ['data-wiki-design'],
+    });
+    const sizeObserver = new ResizeObserver(fitEditor);
+    sizeObserver.observe(form);
+    sizeObserver.observe(form.querySelector('.wiki-editor-actions'));
+    document.fonts.ready.then(fitEditor);
+    fitEditor();
     form.addEventListener('input', updateStatus);
     form.addEventListener('submit', () => {
         submitting = true;
@@ -39,8 +65,8 @@ if (form) {
     });
     const focus = document.getElementById('editorFocus');
     focus.addEventListener('click', () => {
-        const active = document.body.classList.toggle('wiki-editor-focus');
+        const active = form.closest('.wiki-editor-shell').classList.toggle('wiki-editor-focus');
         focus.setAttribute('aria-pressed', String(active));
-        focus.title = active ? 'Вернуть меню Bakara' : 'Скрыть меню Bakara и расширить рабочую область';
+        focus.title = active ? 'Вернуть подсказки редактора' : 'Расширить документ внутри Wiki';
     });
 }

@@ -1,0 +1,26 @@
+.wiki-body-editor-caption .wiki-editor-field-label { margin-bottom: 0 !important; }
+#wikiBodyEditorModal .wiki-body-editor-dialog { width: 95vw; max-width: 95vw; margin-left: auto; margin-right: auto; }
+#wikiBodyEditorModal .modal-content { height: 92vh; height: 92dvh; }
+@media (max-width: 575.98px) {
+    #wikiBodyEditorModal .wiki-body-editor-dialog { width: 100%; max-width: none; margin: 0; }
+    #wikiBodyEditorModal .modal-content { height: 100vh; height: 100dvh; }
+}
+#wikiBodyEditorModal .modal-body { min-height: 0; overflow: hidden; }
+#wikiBodyEditorModal .markdown-editor-wrapper { flex: 1; min-height: 0 !important; }
+#wikiBodyEditorModal .editor-textarea,
+#wikiBodyEditorModal .display-layer {
+    font-family: inherit;
+    font-size: 1rem;
+    line-height: 1.75;
+    letter-spacing: normal;
+    padding: .5rem 1rem;
+    border: 0;
+    box-sizing: border-box;
+}
+#wikiBodyEditorModal .editor-textarea.fj\:text-transparent {
+    /* Фон form-control Bootstrap не должен перекрывать слой гибридного редактора. */
+    background: transparent;
+    color: transparent;
+    caret-color: var(--bs-body-color);
+}
+#wikiBodyEditorModal .display-layer { color: var(--bs-body-color); }
