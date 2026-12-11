@@ -2,7 +2,7 @@ import ru from '../../node_modules/markdown-text-editor/locale/ru.js';
 
 const form = document.getElementById('wikiEditorForm');
 if (form) {
-    const fields = ['title', 'body', 'changes'];
+    const fields = ['title', 'sortorder', 'body', 'changes'];
     const values = () => JSON.stringify(fields.map(name => form.elements[name].value));
     const initial = values();
     const status = document.getElementById('editorSaveStatus');

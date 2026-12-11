@@ -39,11 +39,18 @@
                 {% if link %}<span aria-hidden="true">/</span><a href="{{ link }}">{{ label }}</a>{% endif %}
                 {% endfor %}
             </nav>
-            <div class="wiki-editor-title-field">
+            <div class="d-flex align-items-start gap-3 flex-wrap">
+            <div class="wiki-editor-title-field flex-grow-1">
             <label class="wiki-editor-field-label" for="id_title">Заголовок страницы <span class="text-danger" aria-hidden="true">*</span></label>
             <input type="text" name="title" id="id_title" class="wiki-editor-title" placeholder="Название страницы"
                 value="{{ form.title.value|default_if_none:'' }}" maxlength="1024" required {% if form.title.errors %}aria-invalid="true" aria-describedby="titleErrors"{% endif %}>
             <div id="titleErrors" class="text-danger">{{ form.title.errors }}</div>
+            </div>
+            <div class="wiki-editor-sortorder-field" style="width: 9rem; flex-shrink: 0;">
+                <label class="wiki-editor-field-label" for="id_sortorder">Порядок</label>
+                {{ form.sortorder }}
+                <div id="sortorderErrors" class="text-danger">{{ form.sortorder.errors }}</div>
+            </div>
             </div>
             <label class="wiki-editor-field-label" for="id_body">Содержимое страницы</label>
             <textarea name="body" id="id_body" class="wiki-editor-body" rows="22" {% if form.body.errors %}aria-invalid="true" aria-describedby="bodyErrors"{% endif %}>{{ form.body.value|default_if_none:'' }}</textarea>

@@ -154,30 +154,53 @@ def details(request, id_struct):
 def edit(request, id_struct):
     """Редактирование статьи"""
 
-    structs = Struct.objects.select_for_update() if request.method == "POST" else Struct.objects.all()
-    struct = get_object_or_404(structs, id=id_struct)
+    if request.method == "POST":
+        # Сортировка меняет координаты всей ветки, как и перенос статьи.
+        list(Struct.objects.order_by("pk").select_for_update())
+    struct = get_object_or_404(Struct, id=id_struct)
     article = Article.objects.filter(struct=struct).select_related("body").last()
     initial = {"changes": ""}
 
     if request.POST:
         form = forms.ArticleForm(request.POST, instance=article, initial=initial)
-        if form.is_valid() and form.changed_data:
-            if "changes" in form.changed_data:
-                changes = form.cleaned_data["changes"]
-            elif "title" in form.changed_data and "body" in form.changed_data:
-                changes = "Изменены заголовок и текст статьи"
-            elif "title" in form.changed_data:
-                changes = "Изменён заголовок статьи"
-            elif "body" in form.changed_data:
-                changes = "Изменён текст статьи"
+        if form.is_valid() and "sortorder" in form.changed_data:
+            old_position = int(form.initial["sortorder"])
+            choice = form.cleaned_data["sortorder"]
+            if choice == "last":
+                position = len(form.siblings)
             else:
-                changes = ""
+                position = int(choice)
+            form.cleaned_data["sortorder"] = position
+            if position == old_position:
+                form.changed_data.remove("sortorder")
+        if form.is_valid() and form.changed_data:
+            changes = form.cleaned_data["changes"] or ""
             new_article = article.copy(user=request.user)
+            if "sortorder" in form.changed_data:
+                old_sortorder = int(form.initial["sortorder"])
+                new_sortorder = int(form.cleaned_data["sortorder"])
+                siblings = [node for node in form.siblings if node.pk != struct.pk]
+                siblings.insert(new_sortorder - 1, struct)
+                # Неактивные узлы сохраняют свои места; видимые статьи
+                # занимают существующие видимые позиции в новом порядке.
+                ordered = iter(siblings)
+                nodes = list(Struct.objects.filter(parent_id=struct.parent_id).order_by("tree_id", "lft"))
+                visible_ids = {node.pk for node in siblings}
+                nodes = [next(ordered) if node.pk in visible_ids else node for node in nodes]
+                for position, node in enumerate(nodes, 1):
+                    node.sortorder = position
+                Struct.objects.bulk_update(nodes, ["sortorder"])
+                Struct.objects.rebuild()
+                struct.refresh_from_db()
+                new_article.data = {
+                    "old_sortorder": old_sortorder,
+                    "new_sortorder": new_sortorder,
+                }
             new_article.title = form.cleaned_data["title"]
             text = form.cleaned_data["body"]
             if text != article.body_text:
                 new_article.body = ArticleBody.objects.create(body=text)
-            new_article.changes = changes
+            new_article.changes = changes[:1024]
             new_article.save()
             return redirect("app_wiki:view", struct.pk)
     else:

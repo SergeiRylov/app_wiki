@@ -61,6 +61,10 @@ def describe(article, before):
         changes.append(f"Статья «{article.title}» перемещена: {old_parent} → {new_parent}")
     if data.get("oper") == "delete":
         changes.append(f"Удалена статья «{article.title}»")
+    if "old_sortorder" in data and data["old_sortorder"] != data.get("new_sortorder"):
+        changes.append(
+            f"Изменён порядок сортировки: {data['old_sortorder']} → {data['new_sortorder']}"
+        )
     return changes or ["Сохранена версия статьи"]
 
 

@@ -21,7 +21,29 @@ class Struct(MPTTModel):
 
     class Meta:
         default_permissions = ()
-        ordering = ("sortorder",)
+        ordering = ("sortorder", "id")
+
+    class MPTTMeta:
+        order_insertion_by = ["sortorder"]
+
+    def save(self, *args, **kwargs):
+        # AutoField ещё не имеет ID при вставке, поэтому MPTT сортирует
+        # по числу, а равные значения уточняем после сохранения.
+        reposition = self.pk is not None and (
+            self._mptt_cached_fields.get("sortorder") != self.sortorder
+            or self._mptt_cached_fields.get("parent") != self.parent_id
+        )
+        if reposition:
+            # Другие вставки/переносы могли изменить координаты экземпляра.
+            self.refresh_from_db(fields=["tree_id", "lft", "rght", "level"])
+        super().save(*args, **kwargs)
+        if reposition:
+            right = type(self).objects.filter(
+                parent_id=self.parent_id, sortorder=self.sortorder, pk__gt=self.pk,
+            ).order_by("pk").first()
+            if right:
+                self.move_to(right, "left")
+                self.refresh_from_db()
 
     def __str__(self):
         return self.get_article().title

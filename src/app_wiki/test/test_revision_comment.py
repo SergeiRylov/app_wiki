@@ -3,7 +3,11 @@ from types import SimpleNamespace
 
 from django import forms
 from django.template.loader import render_to_string
-from django.test import SimpleTestCase
+from django.contrib.auth import get_user_model
+from django.test import SimpleTestCase, TestCase
+from django.urls import reverse
+
+from app_wiki.models import Article, ArticleBody, Struct
 
 
 class RevisionCommentForm(forms.Form):
@@ -57,7 +61,7 @@ class WikiRevisionCommentTests(SimpleTestCase):
         )
         parser = TitleFieldParser()
         parser.feed(html)
-        self.assertEqual(parser.title_parent, ("div", {"class": "wiki-editor-title-field"}))
+        self.assertEqual(parser.title_parent, ("div", {"class": "wiki-editor-title-field flex-grow-1"}))
 
     def test_title_server_error_is_below_title_before_body(self):
         form = RevisionCommentForm(data={"title": "", "body": "Текст"})
@@ -81,3 +85,38 @@ class WikiRevisionCommentTests(SimpleTestCase):
         html = self.render_editor(form)
         self.assertIn('id="wikiRevisionComment" class="collapse show"', html)
         self.assertIn('aria-invalid="true" aria-describedby="changesErrors"', html)
+
+
+class RevisionCommentSavingTests(TestCase):
+    def setUp(self):
+        self.user = get_user_model().objects.create_user(username="comment-editor", is_staff=True)
+        self.client.force_login(self.user)
+        self.struct = Struct.objects.create()
+        Article.objects.create(
+            struct=self.struct, user=self.user, title="Статья",
+            body=ArticleBody.objects.create(body="Текст"), changes="Старый комментарий",
+        )
+
+    def test_empty_or_missing_comment_is_not_generated(self):
+        for fields in ({"title": "Новое название"}, {"body": "Новый текст"},
+                       {"title": "Другое название", "body": "Другой текст"}):
+            for comment in ({}, {"changes": ""}, {"changes": "   "}):
+                with self.subTest(fields=fields, comment=comment):
+                    struct = Struct.objects.create()
+                    Article.objects.create(
+                        struct=struct, user=self.user, title="Статья",
+                        body=ArticleBody.objects.create(body="Текст"), changes="Старый комментарий",
+                    )
+                    response = self.client.post(reverse("app_wiki:edit", args=[struct.pk]), {
+                        "title": "Статья", "body": "Текст", "sortorder": "1", **fields, **comment,
+                    })
+                    self.assertEqual(response.status_code, 302)
+                    self.assertEqual(struct.get_article().changes, "")
+
+    def test_entered_comment_is_saved(self):
+        response = self.client.post(reverse("app_wiki:edit", args=[self.struct.pk]), {
+            "title": "Новое название", "body": "Новый текст", "sortorder": "1",
+            "changes": "Уточнил инструкцию",
+        })
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(self.struct.get_article().changes, "Уточнил инструкцию")

@@ -75,6 +75,43 @@ class ArticleMoveForm(forms.Form):
 
 
 class ArticleForm(ArticleTextForm):
+    sortorder = forms.ChoiceField(
+        label="Порядок",
+        widget=forms.Select(attrs={"class": "form-select", "title": "Позиция в разделе; ↓ — последняя"}),
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        struct = self.instance.struct
+        self.siblings = list(Struct.objects.filter(
+            parent_id=struct.parent_id, is_active=True,
+        ).order_by("tree_id", "lft"))
+        # Редактор может быть открыт и для неактивной страницы.
+        if not any(node.pk == struct.pk for node in self.siblings):
+            self.siblings.append(struct)
+        count = len(self.siblings)
+        self.fields["sortorder"].choices = [
+            (str(position), str(position)) for position in range(1, count + 1)
+        ] + [("last", "↓")]
+        self.initial.setdefault("sortorder", str(next(
+            index for index, node in enumerate(self.siblings, 1) if node.pk == struct.pk
+        )))
+        self.current_position = int(self.initial["sortorder"])
+        self.position_count = count
+        if self.current_position == count:
+            self.fields["sortorder"].choices = [
+                (value, label) for value, label in self.fields["sortorder"].choices
+                if value != "last"
+            ]
+        self.fields["sortorder"].choices = [
+            (value, f"{label} (сейчас)" if value == str(self.current_position) else label)
+            for value, label in self.fields["sortorder"].choices
+        ]
+        # Совместимость с клиентами, ещё не передающими новое поле.
+        if self.is_bound and "sortorder" not in self.data:
+            self.data = self.data.copy()
+            self.data["sortorder"] = self.initial["sortorder"]
+
     class Meta:
         model = Article
         fields = ("title", "changes")
