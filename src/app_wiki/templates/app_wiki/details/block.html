@@ -1,31 +1,34 @@
-{% load i18n %}
+{% load static %}
 
-<div class="card">
-    <div class="card-header">
-        <h4 class="card-title">
-        </h4>
-        <div class="card-tools">
-            {% include 'app_wiki/menu.html' with active='view' %}
+<link rel="stylesheet" href="{% static 'app_wiki/css/wiki-content.css' %}">
+<div class="card wiki-article">
+    <div class="card-header px-3">
+        <div class="d-flex align-items-center flex-wrap gap-3">
+            <div class="ms-auto">
+                {% include 'app_wiki/menu.html' with active='view' %}
+            </div>
         </div>
     </div>
-    <div class="card-body">
-        {{article.rendered_body|safe|default:''}}
+    <div class="card-body m-0 p-0">
+        <div class="wiki-content">{{ article.rendered_body|safe|default:'' }}</div>
         {% if article.image_set.count > 0 or article.file_set.count > 0 %}
-        <div class="row row-cols-4 g-3 mt-3" id="gallery-grid">
-            {% for image in article.image_set.all %}
-            <div class="col">
-                {% include 'app_wiki/images/card.html' with url='view' %}
+        <div class="p-3">
+            <div class="row row-cols-4 g-3" id="gallery-grid">
+                {% for image in article.image_set.all %}
+                <div class="col">
+                    {% include 'app_wiki/images/card.html' with url='view' %}
+                </div>
+                {% endfor %}
+                {% for file in article.file_set.all %}
+                <div class="col">
+                    {% include 'app_wiki/files/card.html' with url='view' %}
+                </div>
+                {% endfor %}
             </div>
-            {% endfor %}
-            {% for file in article.file_set.all %}
-            <div class="col">
-                {% include 'app_wiki/files/card.html' with url='view' %}
-            </div>
-            {% endfor %}
         </div>
         {% endif %}
     </div>
     <div class="card-footer">
-        {{article.date}} {{article.user}}
+        {{ article.date }} {{ article.user }}
     </div>
 </div>

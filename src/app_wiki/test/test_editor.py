@@ -25,6 +25,8 @@ class ConfluenceEditorTests(TestCase):
         self.assertContains(response, 'id="wikiEditorForm"')
         self.assertContains(response, 'id="editorFocus"')
         self.assertContains(response, 'id="previewBtn"')
+        self.assertContains(response, 'app_wiki/css/wiki-content.css')
+        self.assertContains(response, 'id="previewContent" class="wiki-content"')
         self.assertContains(response, 'Тест &lt;страницы&gt;')
         self.assertNotContains(response, 'value="delete"')
         self.assertNotContains(response, 'nav nav-tabs')
@@ -45,5 +47,12 @@ class ConfluenceEditorTests(TestCase):
         self.assertEqual(self.struct.article_set.count(), 1)
 
     def test_static_assets_available(self):
-        for asset in ['app_wiki/css/confluence-editor.css', 'app_wiki/js/confluence-editor.js']:
+        for asset in [
+            'app_wiki/css/confluence-editor.css',
+            'app_wiki/js/confluence-editor.js',
+            'app_wiki/css/wiki-content.css',
+            'node_modules/markdown-text-editor/dist/markdown-text-editor.css',
+            'node_modules/markdown-text-editor/dist/markdown-text-editor.min.js',
+            'node_modules/markdown-text-editor/locale/ru.js',
+        ]:
             self.assertIsNotNone(finders.find(asset))
