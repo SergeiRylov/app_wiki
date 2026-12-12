@@ -11,8 +11,8 @@ from app_wiki.models import Article, Struct
 from app_wiki.views.functions import get_breadcrumbs
 
 
-def check_access(user):
-    if not user.is_active or not user.is_staff:
+def check_access(user, *, staff_required=False):
+    if not user.is_authenticated or not user.is_active or (staff_required and not user.is_staff):
         raise PermissionDenied
 
 
@@ -60,7 +60,7 @@ def compare(request, id_struct):
 @login_required
 @require_http_methods(["GET", "POST"])
 def rollback(request, id_struct, version_id):
-    check_access(request.user)
+    check_access(request.user, staff_required=True)
     with transaction.atomic():
         if request.method == "POST":
             list(Struct.objects.order_by("pk").select_for_update())

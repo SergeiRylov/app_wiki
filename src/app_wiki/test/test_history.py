@@ -105,8 +105,13 @@ class HistoryTests(TestCase):
         self.assertEqual(self.client.post(self.url("history-compare")).status_code, 405)
         self.user.is_staff = False
         self.user.save()
-        for name, args in (("history", []), ("history-compare", []), ("history-rollback", [self.first.pk])):
-            self.assertEqual(self.client.get(self.url(name, *args)).status_code, 403)
+        self.assertEqual(self.client.get(self.url("history")).status_code, 200)
+        response = self.client.get(self.url("history-compare"), {"left": self.first.pk, "right": self.second.pk})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(self.client.get(self.url("history-rollback", self.first.pk)).status_code, 403)
+        self.user.is_active = False
+        self.user.save()
+        self.assertEqual(self.client.get(self.url("history")).status_code, 302)
 
     def test_empty_and_inserted_lines(self):
         self.assertEqual(text_diff("", ""), [])
